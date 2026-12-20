@@ -9,7 +9,7 @@ Departures
 The ferry leaves Pier 4 at low tide.
 ```
 
-[Build the interactive guide locally](#development)
+[Search the Lantern Reef archive in your browser](https://pmarreck.github.io/docscan/README.html) · Three fictional documents, no uploads or account.
 
 [![CI](https://github.com/pmarreck/docscan/actions/workflows/ci.yml/badge.svg?branch=yolo)](https://github.com/pmarreck/docscan/actions/workflows/ci.yml)
 [![Garnix](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fgarnix.io%2Fapi%2Fbadges%2Fpmarreck%2Fdocscan%3Fbranch%3Dyolo)](https://garnix.io/repo/pmarreck/docscan)
