@@ -12,8 +12,8 @@ Original task breakdown: `docs/superpowers/plans/2026-04-08-docscan-implementati
 - [ ] Logical pages: RTF `\pgnstart` support (context: docs/plan_context/logical_page_numbers.md)
 - [ ] `docscan_list_documents` FFI function
 - [ ] Benchmark suite behind `./bm` (Task 16; use the performance-profiling skill)
-- [x] Keep transient embedding credentials out of project settings and mask short keys in config debug. Preserve legacy INI and explicit key lookup. (impact: 10, exposure: 5, upfront: 2, carrying: 1, id: 01a293cb5eac77ba8087b6e1579e47e1, done: 2026-12-20T09:12:54.273860908-05:00)
-- [ ] Publish and verify a searchable README built from synthetic documents and the WebAssembly parser. (impact: 5, exposure: 10, upfront: 4, carrying: 2, id: 01a293cb5fbf7f2a91c21f92f2bf9a0e)
+- [x] Keep transient embedding credentials out of project settings and mask short keys in config debug. Preserve legacy INI and explicit key lookup. (impact: 10, exposure: 5, upfront: 2, carrying: 1, id: 01a293cb5eac77ba8087b6e1579e47e1, done: 2026-12-20T09:12:54.273860908-05:00, commit: 9de2696)
+- [x] Publish and verify a searchable README built from synthetic documents and the WebAssembly parser. (impact: 5, exposure: 10, upfront: 4, carrying: 2, id: 01a293cb5fbf7f2a91c21f92f2bf9a0e, done: 2026-12-20T09:38:28.825895560-05:00, commit: 083a2a3)
 
 ## Deferred
 
