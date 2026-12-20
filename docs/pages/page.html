@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="@@DESCRIPTION@@">
+<title>docscan · Search the Lantern Reef archive</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="touch.png">
+<link rel="canonical" href="@@URL@@">
+<meta property="og:title" content="docscan · Search the Lantern Reef archive">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@@URL@@">
+<meta property="og:image" content="@@CARD@@">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="docscan and the striped lighthouse at Lantern Reef">
+<meta property="og:description" content="@@DESCRIPTION@@">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="docscan · Search the Lantern Reef archive">
+<meta name="twitter:description" content="@@DESCRIPTION@@">
+<meta name="twitter:image" content="@@CARD@@">
+<meta name="twitter:image:alt" content="docscan and the striped lighthouse at Lantern Reef">
+<script type="application/json" id="frontmatter">@@META@@</script>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <a href="#demo" class="brand">@@ICON@@ docscan</a>
+  <nav><a href="#example">CLI example</a><a href="#try-it-locally">Setup</a><a href="@@REPO@@">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="intro"><div><h1>docscan<span>.</span></h1>@@LEAD@@</div><div class="coast" aria-hidden="true" style="background-image:url(data:image/svg+xml;base64,@@COAST@@)"></div></div>
+<div id="demo">
+<section class="panel" aria-label="Search">
+  <div class="row"><span class="tag">01 / Search</span> <span id="state">Static example</span></div>
+  <h2>Lantern Reef archive</h2>
+  <p>Search three fictional Markdown files. Docscan extracts text locally. JavaScript finds literal phrases, ignoring case.</p>
+  <p id="static">Example query <strong id="initial">low tide</strong>. Enable JavaScript and WebAssembly to search.</p>
+  <div id="controls" hidden>
+    <form id="search">
+      <input type="search" id="phrase" maxlength="64" aria-label="Word or phrase" placeholder="Word or phrase" autocomplete="off" spellcheck="false">
+      <button>Search</button>
+    </form>
+    <div class="choices"><button data-query="low tide">low tide</button><button data-query="fog">fog</button><button data-query="lantern">lantern</button><button id="reset">Reset</button></div>
+    <p id="hint" hidden>Or type a phrase at the <b>find &gt;</b> prompt and press Enter.</p>
+    <div id="tty" hidden></div>
+  </div>
+</section>
+<section class="paper" aria-label="Search results">
+  <div class="row"><span class="tag">02 / Passages</span> <span id="count" role="status">@@COUNT@@</span></div>
+  <div id="matches"></div>
+  <article aria-live="polite">
+    <div class="row"><strong id="locator">@@LOCATOR@@</strong> <a id="source" href="@@SOURCE@@">Source ↗</a></div>
+    <div id="document">@@DOCUMENT@@</div>
+  </article>
+</section>
+</div>
+<section id="example">
+  <span class="tag">03 / Command line</span>
+  <h2>@@EXPLAIN@@</h2>
+  <pre><code>@@CONSOLE@@</code></pre>
+</section>
+<div class="guide">@@GUIDE@@</div>
+<details id="licenses"><summary>How the demo works and software licenses</summary>
+<p>The bundled <a href="@@REPO@@/blob/@@REF@@/docs/wasm_abi.md">docscan WebAssembly parser</a> reads three fixed files in memory. This demo has no shell, uploads, saved searches, embedding model or SQLite index. The Ghostty prompt accepts up to 64 printable ASCII characters. Use the search field for other text.</p>
+<p>Includes <a href="https://github.com/pmarreck/chardetz/tree/ffefc741f1457873d8dac316506c687645830103">chardetz source and notices</a> and ghostty-web 0.4.0.</p>
+<pre>@@LICENSE@@</pre></details>
+</main>
+<footer><a href="@@REPO@@/tree/@@REF@@">@@REVISION@@</a><a href="#demo">Back to search ↑</a></footer>
+<script>@@GHOSTTY@@</script>
+<script>@@TERMINAL@@</script>
+<script type="module">@@SEARCH@@
+@@DEMO@@</script>
+</body></html>

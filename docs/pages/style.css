@@ -1,0 +1,79 @@
+*{box-sizing:border-box}
+:root{--ink:#143849;--teal:#126663;--gold:#ffc55c;--line:#c7d4cd;--mono:"Berkeley Mono",ui-monospace,monospace}
+body{margin:auto;max-width:1250px;padding:0 5vw 28px;color:var(--ink);background:#f7f6ef;font:17px/1.55 system-ui,sans-serif}
+a{color:var(--teal);text-underline-offset:4px}
+header,footer,nav,.row,.brand,.choices{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:20px 0;font:14px var(--mono)}
+header{border-bottom:1px solid var(--line)}
+header a{text-decoration:none;color:inherit}
+header a:hover{text-decoration:underline}
+.brand{font:bold 18px var(--mono);gap:8px}
+.brand svg{width:31px}
+nav{gap:24px}
+h1,h2,p{margin:0}
+.intro{display:grid;grid-template-columns:1.9fr 1fr;gap:4vw;align-items:end;margin:26px 0 30px}
+h1{font:700 clamp(58px,7vw,94px)/1 Georgia,serif;letter-spacing:-.04em;margin-bottom:12px}
+h1 span,.tag{color:var(--teal)}
+.coast{aspect-ratio:400/156;background-size:contain;background-repeat:no-repeat}
+#demo{display:grid;grid-template-columns:45% 55%;border-radius:16px;background:#fffefa;overflow:hidden;box-shadow:0 5px 22px #1134490c,0 0 0 1px var(--line)}
+section{min-width:0;padding:clamp(20px,2.5vw,34px)}
+.panel{color:white;background:#193549}
+.panel .tag,.panel b{color:var(--gold)}
+.panel p,#state{color:#d4e5ee}
+.panel p{font-size:15px}
+.row{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.tag{font:bold 13px var(--mono);text-transform:uppercase;letter-spacing:.07em}
+h2{font:700 clamp(25px,2.4vw,33px)/1.2 Georgia,serif;letter-spacing:-.025em;margin:16px 0 10px}
+button,input{font:inherit;border:1px solid #7695a2;border-radius:7px;min-height:42px;background:transparent;color:inherit;padding:7px 12px;min-width:0}
+button,summary{cursor:pointer}
+button:hover{border-color:var(--gold)}
+:focus-visible,#tty:focus-within{outline:3px solid #e48c22;outline-offset:3px}
+form{display:flex;gap:8px;margin:18px 0 12px}
+input{flex:1;background:#fff;color:var(--ink);width:100%}
+form button{font-weight:700;color:var(--ink);background:var(--gold);border:0}
+form button:hover{background:#ffdc92}
+.choices{gap:8px}
+.choices button{font:14px var(--mono);min-height:36px;padding:6px 10px}
+#reset{border:0;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+#hint,#static{margin-top:20px;border-top:1px solid #506978;padding-top:14px}
+#tty{margin-top:10px;overflow:hidden;height:80px}
+#matches{display:grid;gap:7px;margin:17px 0;max-height:148px;overflow:auto;padding:4px}
+#matches:empty{display:none}
+#matches button{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font:600 14px var(--mono);border-color:var(--line);text-align:left}
+#matches span{font:14px system-ui,sans-serif}
+#matches button:hover,#matches [aria-pressed=true]{border-color:var(--teal);background:#def1e9;color:#0c5350}
+#matches [aria-pressed=true]{box-shadow:inset 4px 0 var(--teal)}
+article{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+#document{font:15px/1.65 var(--mono);margin-top:15px;overflow-wrap:anywhere}
+#document div{padding-left:38px;position:relative;min-height:1.65em}
+#document div:before{content:attr(data-line);position:absolute;left:6px;color:#506675}
+.selected{background:#fff1cd}
+mark{background:var(--gold);color:#112834}
+#example{padding:32px 0 15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eee8;border-radius:10px;padding:18px;font:14px/1.6 var(--mono)}
+code{font: .9em var(--mono)}
+pre code{font:inherit}
+.guide,details{max-width:840px;overflow-wrap:anywhere}
+.guide p,details p{margin:12px 0}
+.guide h2,details{border-top:1px solid var(--line);padding-top:24px;margin-top:30px}
+table{border-collapse:collapse;font-size:15px}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+summary{font-weight:600}
+details pre{max-height:420px;overflow:auto}
+@media(max-width:819px){
+  #demo,.intro{grid-template-columns:100%}
+  .intro{position:relative;font-size:16px;margin:20px 0}
+  .coast{position:absolute;right:0;top:3px;width:min(29%,160px)}
+  header,nav{gap:12px;font-size:12px}
+  .brand{font-size:16px}
+  .brand svg{width:24px}
+  body{padding:0 4vw 20px}
+  .choices button{font-size:13px;padding:5px 7px}
+  #tty{height:76px}
+  #hint{margin-top:14px;padding-top:10px}
+  .panel h2{font-size:23px}
+  .panel{padding:16px}
+  td,th{font-size:13px;padding:5px}
+}
+@media(max-width:370px){.coast{display:none}.choices{gap:5px}.choices button{padding:4px}}

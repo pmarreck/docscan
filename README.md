@@ -1,62 +1,59 @@
 # docscan
 
+Find the passage you remember and jump back to its source. docscan searches PDFs, Word documents, ebooks and notes by wording or meaning from the CLI, C API or MCP. You can also extract text without an index or model. Try this on the sample ferry schedule.
+
+```console
+$ docscan extract docs/pages/files/ferry.md
+Lantern Reef
+Departures
+The ferry leaves Pier 4 at low tide.
+```
+
+[Build the interactive guide locally](#development)
+
 [![CI](https://github.com/pmarreck/docscan/actions/workflows/ci.yml/badge.svg?branch=yolo)](https://github.com/pmarreck/docscan/actions/workflows/ci.yml)
 [![Garnix](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fgarnix.io%2Fapi%2Fbadges%2Fpmarreck%2Fdocscan%3Fbranch%3Dyolo)](https://garnix.io/repo/pmarreck/docscan)
 
-Document indexing and semantic search for `.md`, `.txt`, `.docx`, `.pdf`, `.doc`, `.rtf`, and `.epub` files.
-## What it does
+## Try it locally
 
-docscan indexes a collection of documents, extracts structured text with heading detection, chunks by document structure, embeds via a local model (Ollama or oMLX), and provides hybrid vector + lexical search from the CLI or via MCP for LLM integration.
+From the repository root, build with [Nix](https://nixos.org/download) and flakes enabled. Extraction works without an embedding server.
 
-## Architecture
-
-```
-C CLI (I/O, Ollama/oMLX, files) → C FFI → Zig Core (pure computation)
-                                             ├── Parsers (md, docx, pdf, doc, rtf)
-                                             ├── Chunker (structure-aware)
-                                             ├── Storage (SQLite + sqlite-vec + FTS5)
-                                             └── Search (hybrid vector + BM25 with RRF)
-```
-
-- **Zig core** is pure computation — no I/O, receives byte slices, returns structured results
-- **C FFI** is the public API boundary — flat C functions with opaque handles
-- **C CLI** handles all I/O: file reading, embedding server calls, progress bars, output formatting
-- **MCP server** over stdio for LLM integration (JSON-RPC 2.0)
-
-## Quick start
-
-```bash
-# Build
+```sh
 nix build
-# or
-./build
+export PATH="$PWD/result/bin:$PATH"
+docscan extract docs/pages/files/ferry.md
+```
 
-# Index a directory
-docscan index ~/Documents/contracts/
+To index the three fictional documents, start Ollama locally with the `nomic-embed-text` model installed. Indexing sends text to the configured embedding server. Use a server you trust for your own files.
 
-# Search (exact text match, no embedding server needed)
-docscan search --exact "indemnification clause"
-
-# Search (hybrid semantic + lexical, needs Ollama or oMLX)
-docscan search "liability protection provisions"
-
-# Check index status
+```sh
+cd docs/pages/files
+docscan index . --model nomic-embed-text
+docscan search --exact "tide"
+docscan search "when does the boat depart"
 docscan status
+```
 
-# Extract text from a document (no database needed)
-docscan extract document.pdf
+| Search | How it ranks passages | Needs a model at query time |
+| --- | --- | --- |
+| Default | Combines vector similarity with BM25 using reciprocal rank fusion | Yes |
+| `--exact` | SQLite FTS5 full-text search | No |
+| `--similar` | Vector distance | Yes |
+
+## Extract and locate text
+
+Markdown and plain text use line numbers. PDFs use pages, DOCX relies on rendered page breaks, and RTF uses explicit breaks. Docscan also reads legacy DOC and EPUB. Image-only PDFs may need OCR.
+
+```sh
+docscan extract --from 5 --to 10 book.pdf
 docscan extract --markdown report.docx
 docscan extract --json contract.md
-docscan extract --from 5 --to 10 book.pdf
-cat file.md | docscan extract --format md -
-
-# Normalize text (fix word splits, ligatures, hyphenation)
-echo "kn own" | docscan normalize
+printf '# Wharf\n\nBoard at noon.\n' | docscan extract --format md -
 ```
 
-### Excluding files with `.docscanignore`
+## Choose what to index
 
-When `docscan index` (or `update`, or the MCP `docscan_index` tool) walks a directory, it reads a `.docscanignore` file at the root of that directory if one exists. The syntax follows `.gitignore`: one glob per line, `#` comments, `!` to re-include, a trailing `/` to match directories only and a leading `/` to anchor a pattern to the root. Patterns are matched against paths relative to the root, and an ignored directory is not descended into.
+Put a single `.docscanignore` in the indexed root. Patterns are relative to that root. Use `#` for comments, `!` to re-include a file, a leading slash to anchor a path and a trailing slash for directories.
 
 ```gitignore
 *.txt
@@ -65,86 +62,32 @@ drafts/
 /build/
 ```
 
-Only the root file is read; `.docscanignore` files in subdirectories are not consulted. Hidden entries and common build or dependency directories (`node_modules`, `.git`, `zig-out` and so on) are skipped regardless.
+The walker skips hidden entries, common build and dependency directories, and ignored subtrees. Nested ignore files have no effect. Run `docscan update` after changing the collection.
 
-## Embedding backends
+## Configure embeddings
 
-docscan supports both Ollama and OpenAI-compatible embedding servers (oMLX, LM Studio, vLLM, etc.).
+Ollama is the default. To use a local OpenAI-compatible endpoint such as oMLX, supply the base URL and the name of an installed model.
 
-```bash
-# Ollama (default)docscan index ~/docs/ --model nomic-embed-text
-
-# oMLX / OpenAI-compatible
-docscan index ~/docs/ \
-  --embedding-api openai \
-  --embedding-url http://localhost:8000 \
-  --embedding-api-key YOUR_KEY \
-  --model bge-m3-mlx-fp16
+```sh
+docscan index . --embedding-api openai \
+  --embedding-url http://127.0.0.1:8000 --model bge-m3-mlx-fp16
+docscan config debug --json
 ```
 
-Settings are saved to `.docscan/config.ini` on first index, so subsequent commands pick them up automatically.
+Flags take precedence over environment variables, project `.docscan/config.ini`, global `~/.config/docscan/config.ini` and defaults, in that order. Use `DOCSCAN_DB`, `DOCSCAN_MODEL`, `DOCSCAN_EMBEDDING_API`, `DOCSCAN_EMBEDDING_URL` and `DOCSCAN_EMBEDDING_API_KEY` for overrides.
 
-Environment variables: `DOCSCAN_MODEL`, `DOCSCAN_EMBEDDING_API`, `DOCSCAN_EMBEDDING_URL`, `DOCSCAN_EMBEDDING_API_KEY`, `DOCSCAN_DB`
+Keep the index and INI files private. Indexing saves model and endpoint settings. Supply keys through the environment or an INI reference such as `api_key = ${DOCSCAN_EMBEDDING_API_KEY}`. Plain `docscan config` can print secrets. Use `config debug` to inspect sources with a masked key.
 
-Override precedence: CLI flags > env vars > `.docscan/config.ini` > global `~/.config/docscan/config.ini` > defaults
+## Connect an application
 
-To see the effective configuration with the source of each value:
+Run `docscan mcp-serve --db path/to/index.db` for JSON-RPC over stdio. The tools are `docscan_search`, `docscan_status`, `docscan_read_chunk`, `docscan_list_docs`, `docscan_config`, `docscan_index` and `docscan_update`.
 
-```bash
-docscan config debug
-docscan config debug --json  # machine-readable
-```
+The [C API](ffi/docscan_core.h) exposes the Zig core. The [WebAssembly interface](docs/wasm_abi.md) extracts text in a browser.
 
-## MCP server
+## Development
 
-```bash
-# Start MCP server for LLM integration
-docscan mcp-serve --db path/to/index.db
-```
+Run `./test` for the complete suite. Integration tests require a local oMLX or Ollama embedding model. Set `OMLX_API_KEY` if needed or set `DOCSCAN_INTEG_API`, `DOCSCAN_INTEG_URL` and `DOCSCAN_INTEG_MODEL` together. Without a usable server the suite reports INCOMPLETE and fails.
 
-Exposes 7 tools: `docscan_search`, `docscan_status`, `docscan_read_chunk`, `docscan_list_docs`, `docscan_config`, `docscan_index`, `docscan_update`
+Build the interactive guide with `nix build .#pages -o result-pages` and open `result-pages/README.html` offline.
 
-## Search modes
-
-| Mode | Flag | Description |
-|------|------|-------------|
-| Hybrid | *(default)* | Vector similarity + BM25 lexical, fused with Reciprocal Rank Fusion |
-| Exact | `--exact` | FTS5 full-text search only (no embedding server needed) |
-| Similar | `--similar` | Vector similarity only |
-
-## Document format support
-
-| Format | Extraction | Structure detection | Location info |
-|--------|-----------|-------------------|---------------|
-| `.md` | Full text | ATX headings (`#` through `######`) | Line number |
-| `.txt` | Full text | (same as markdown) | Line number |
-| `.docx` | Full text + metadata | Word heading styles (Heading1-6, Title) | Page (from `lastRenderedPageBreak`) |
-| `.pdf` | Full text via content stream operators | Font-size heuristics + ToUnicode CMap | Page number |
-| `.doc` | Full text via OLE2/Piece Table | Heuristic (ALL CAPS, numbered sections) | — |
-| `.rtf` | Full text with Unicode/Windows-1252 decoding | Font-size heuristics, `\page` breaks | Page (hard breaks) |
-| `.epub` | Full text from XHTML chapters | HTML headings (h1-h6) | — |
-## Building from source
-
-Requires [Nix](https://nixos.org/download) with flakes enabled.
-
-```bash
-./build              # Release build via nix build
-./build --debug      # Debug build
-./build --test       # Build + run tests
-./test               # Run all test suites (unit + CLI + MCP + integration)
-./build_all          # Cross-compile for 5 targets
-```
-
-The integration suite needs a real local embedding server. It uses oMLX (OpenAI-compatible, `http://127.0.0.1:8000`) if that reports an embedding model, otherwise Ollama (`http://127.0.0.1:11434`). Set `OMLX_API_KEY` if your oMLX requires one, or pin a server with `DOCSCAN_INTEG_API`, `DOCSCAN_INTEG_URL` and `DOCSCAN_INTEG_MODEL` (all three together). With no usable server the suite reports INCOMPLETE and `./test` fails; the CLI and MCP suites use a local mock server and need nothing.
-
-## Cross-platform targets
-
-- macOS aarch64 (Apple Silicon)
-- Linux aarch64
-- Linux x86_64
-- Windows aarch64
-- Windows x86_64
-
-## License
-
-MIT
+[MIT license](LICENSE)

@@ -153,7 +153,22 @@
 					};
 				};
 
+				packages.pages = import ./docs/pages {
+					inherit pkgs zigDeps;
+					source = pkgs.lib.fileset.toSource {
+						root = ./.;
+						fileset = pkgs.lib.fileset.unions [
+							./README.md ./LICENSE ./docs/pages ./tests/wasm/readme.mjs
+						];
+					};
+					cli = self.packages.${system}.default;
+					wasm = self.packages.${system}.wasm;
+					revision = self.rev or "";
+					count = toString (self.revCount or "");
+				};
+
 				checks = {
+					pages = self.packages.${system}.pages;
 					build = self.packages.${system}.default;
 
 					test = pkgs.stdenv.mkDerivation {

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+<rect width="1200" height="630" fill="#f7f6ef"/>
+<path d="M80 96h1040M80 534h1040" stroke="#197573" stroke-width="3"/>
+<text x="80" y="212" fill="#197573" font-family="DejaVu Sans Mono" font-size="29">LANTERN REEF / FIELD NOTES</text>
+<text x="78" y="354" fill="#143849" font-family="DejaVu Serif" font-size="114" font-weight="bold">docscan</text>
+<text x="84" y="440" fill="#143849" font-family="DejaVu Sans" font-size="35">Find a passage. Trace its source.</text>
+<image xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="coast.svg" x="621" y="170" width="522" height="249"/>
+</svg>
