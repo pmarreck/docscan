@@ -6,7 +6,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BINARY="$ROOT_DIR/zig-out/bin/docscan"
+BINARY="${DOCSCAN_TEST_BINARY:-$ROOT_DIR/zig-out/bin/docscan}"
 TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/docscan-cli-test-XXXXXX")"
 
 # Source capture.bash — local copy for CI, fallback to dotfiles
@@ -457,6 +457,16 @@ if [ "$rc" -eq 0 ]; then
 else
 	fail "config debug masks api_key" "config set failed rc=$rc"
 fi
+
+for mode in --json --no-color; do
+	DOCSCAN_EMBEDDING_API_KEY="testkey8" \
+		capture "$BINARY" config debug "$mode" --db "$CFG_DEBUG_DIR/.docscan/index.db"
+	if [ "$rc" -eq 0 ] && [[ "$out" == *'***'* && "$out" != *testkey8* ]]; then
+		pass "config debug $mode hides short keys"
+	else
+		fail "config debug $mode hides short keys" "missing mask or exposed key"
+	fi
+done
 
 rm -rf "$CFG_DEBUG_DIR"
 
@@ -962,6 +972,15 @@ if echo "$ini_after" | grep -qF 'api_key = ${DOCSCAN_TEST_EXPAND_KEY}' && \
 	pass "config.ini \${VAR} references survive save roundtrip"
 else
 	fail "config.ini \${VAR} survive save roundtrip" "ini after index: $ini_after"
+fi
+
+DOCSCAN_EMBEDDING_API_KEY="temporary-test-key" \
+	capture "$BINARY" index "$ENV_TEST_DIR" "${MOCK_EMBED_FLAGS[@]}"
+if [ "$rc" -eq 0 ] && grep -Fxq 'api_key = ${DOCSCAN_TEST_EXPAND_KEY}' "$ENV_TEST_DIR/.docscan/config.ini" &&
+	! grep -Fq 'temporary-test-key' "$ENV_TEST_DIR/.docscan/config.ini"; then
+	pass "index keeps the original reference after a temporary key override"
+else
+	fail "index keeps the original reference after a temporary key override" "rc=$rc or key persisted"
 fi
 
 # ──────────────────────────────────────────────

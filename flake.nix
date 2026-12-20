@@ -36,6 +36,14 @@
 					];
 				};
 
+				# Keep editorial and generated content out of compiler inputs.
+				nativeSource = pkgs.lib.fileset.toSource {
+					root = ./.;
+					fileset = pkgs.lib.fileset.unions [
+						./build.zig ./build.zig.zon ./src ./ffi ./cli ./tests/wasm/smoke.mjs
+					];
+				};
+
 				sqlite-amalgamation = pkgs.fetchzip {
 					url = "https://www.sqlite.org/2024/sqlite-amalgamation-3450300.zip";
 					sha256 = "sha256-F50oTmmcPIl0AZJbsWAR3tbNAPV3pQLf+CNITzhmXfI=";
@@ -51,7 +59,7 @@
 				zigDeps = pkgs.stdenv.mkDerivation {
 					pname = "docscan-zig-deps";
 					version = "0.1.0";
-					src = ./.;
+					src = nativeSource;
 					nativeBuildInputs = [ pkgs.zig_0_16 pkgs.git pkgs.cacert ];
 					outputHashMode = "recursive";
 					outputHashAlgo = "sha256";
@@ -71,7 +79,7 @@
 					pkgs.stdenv.mkDerivation {
 						pname = "docscan";
 						version = "0.1.0";
-						src = ./.;
+						src = nativeSource;
 
 						nativeBuildInputs = [ pkgs.zig_0_16 ];
 
@@ -107,6 +115,7 @@
 					};
 			in {
 				packages.default = buildDocscan {};
+				packages.debug = buildDocscan { optimize = "Debug"; };
 
 				# wasm32-freestanding parse-to-text slice for incitez_web. `zig build
 				# wasm` runs the full build() so the zig deps must be present, but the
@@ -115,7 +124,7 @@
 				packages.wasm = pkgs.stdenv.mkDerivation {
 					pname = "docscan-wasm";
 					version = "0.1.0";
-					src = ./.;
+					src = nativeSource;
 
 					nativeBuildInputs = [ pkgs.zig_0_16 ];
 
@@ -150,7 +159,7 @@
 					test = pkgs.stdenv.mkDerivation {
 						pname = "docscan-tests";
 						version = "0.1.0";
-						src = ./.;
+						src = nativeSource;
 
 						nativeBuildInputs = [ pkgs.zig_0_16 ];
 
@@ -184,7 +193,7 @@
 					wasm = pkgs.stdenv.mkDerivation {
 						pname = "docscan-wasm-smoke";
 						version = "0.1.0";
-						src = ./.;
+						src = nativeSource;
 
 						nativeBuildInputs = [ pkgs.zig_0_16 pkgs.nodejs ];
 

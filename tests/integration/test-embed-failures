@@ -12,7 +12,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BINARY="$ROOT_DIR/zig-out/bin/docscan"
+BINARY="${DOCSCAN_TEST_BINARY:-$ROOT_DIR/zig-out/bin/docscan}"
 
 errors=0
 tests=0

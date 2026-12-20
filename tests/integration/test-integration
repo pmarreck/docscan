@@ -7,7 +7,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BINARY="$ROOT_DIR/zig-out/bin/docscan"
+BINARY="${DOCSCAN_TEST_BINARY:-$ROOT_DIR/zig-out/bin/docscan}"
 TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/docscan-integ-XXXXXX")"
 
 # Source capture.bash — local copy for CI, fallback to dotfiles

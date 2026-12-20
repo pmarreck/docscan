@@ -2317,14 +2317,14 @@ static int cmd_config(const char* db_path_arg, const char* key, const char* valu
 		 * thread cli_set_* flags through, but for now this covers the
 		 * config file and env var layers. */
 
-		/* Mask api_key: show first 8 chars + *** */
+		/* Never reveal the whole key, even when it fits in the prefix. */
 		char masked_key[520];
 		if (cfg.embedding_api_key[0]) {
 			size_t klen = strlen(cfg.embedding_api_key);
 			if (klen > 8) {
 				snprintf(masked_key, sizeof(masked_key), "%.8s***", cfg.embedding_api_key);
 			} else {
-				snprintf(masked_key, sizeof(masked_key), "%s", cfg.embedding_api_key);
+				snprintf(masked_key, sizeof(masked_key), "***");
 			}
 		} else {
 			snprintf(masked_key, sizeof(masked_key), "(not set)");
@@ -2979,19 +2979,8 @@ static int cmd_index(const char* db_path_arg, const char* target_path,
 				"%s", g_embedding_url);
 			snprintf(cfg.embedding_model, sizeof(cfg.embedding_model),
 				"%s", model);
-			if (g_api_key[0]) {
-				/* g_api_key comes either from the CLI -k flag or from
-				 * an earlier load_config that populated it from the
-				 * same file we just re-read. Only clobber the _raw
-				 * reference if the value actually differs — matching
-				 * means we're just round-tripping the expanded form
-				 * and the $VAR placeholder should be preserved. */
-				if (strcmp(g_api_key, cfg.embedding_api_key) != 0) {
-					cfg.embedding_api_key_raw[0] = '\0';
-					snprintf(cfg.embedding_api_key, sizeof(cfg.embedding_api_key),
-						"%s", g_api_key);
-				}
-			}
+			/* Only an explicit config edit may change the saved credential.
+			 * Keep the project key or its unexpanded reference from load_config. */
 			if (embedding_dim != DEFAULT_EMBEDDING_DIM) {
 				cfg.embedding_dim = embedding_dim;
 			}
