@@ -6,6 +6,7 @@
 # nix/elm-home.nix. checks.nix runs the formatter, tests and elm-review.
 { pkgs }:
 let
+  editor = import ./nix/editor.nix { inherit pkgs; };
   elm = pkgs.elmPackages.elm;
 in
 pkgs.stdenvNoCC.mkDerivation {
@@ -15,6 +16,9 @@ pkgs.stdenvNoCC.mkDerivation {
     root = ./.;
     fileset = pkgs.lib.fileset.unions [ ./elm.json ./src ];
   };
+  postUnpack = ''
+    cp ${editor.source} "$sourceRoot/src/LineEditor.elm"
+  '';
   nativeBuildInputs = [ elm pkgs.uglify-js ];
   buildPhase = import ./nix/elm-home.nix {
     inherit pkgs elm;
@@ -29,6 +33,7 @@ pkgs.stdenvNoCC.mkDerivation {
   installPhase = ''
     mkdir -p $out
     cp elm.min.js $out/
+    cat ${editor.license} > "$out/elm-LICENSE"
     for package in browser core html json time url virtual-dom; do
       cat "$ELM_HOME"/${elm.version}/packages/elm/"$package"/*/LICENSE >> "$out/elm-LICENSE"
       echo >> "$out/elm-LICENSE"

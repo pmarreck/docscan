@@ -3,6 +3,7 @@
 # flake exposes both as checks so `nix flake check` runs everything.
 { pkgs }:
 let
+  editor = import ./nix/editor.nix { inherit pkgs; };
   inherit (pkgs) elmPackages;
   elm = elmPackages.elm;
 in
@@ -12,6 +13,9 @@ pkgs.stdenvNoCC.mkDerivation {
     root = ./.;
     fileset = pkgs.lib.fileset.unions [ ./elm.json ./src ./tests ./review/elm.json ./review/src ];
   };
+  postUnpack = ''
+    cp ${editor.source} "$sourceRoot/src/LineEditor.elm"
+  '';
   nativeBuildInputs = [ elm elmPackages.elm-format elmPackages.elm-test-rs elmPackages.elm-review pkgs.nodejs ];
   buildPhase = import ./nix/elm-home.nix {
     inherit pkgs elm;

@@ -26,7 +26,7 @@ Original task breakdown: `docs/superpowers/plans/2026-04-08-docscan-implementati
 - [ ] i18n translations (groundwork laid: --lang, DOCSCAN_LANG)
 - [ ] Legal embedding model research/fine-tuning
 - [ ] `docscan translate` local translation feature (context: docs/plan_context/translate.md)
-- The docscan guide maintainer will pin xattr_stream’s shared Elm editor and Ghostty renderer after upstream publishes tested v1 source revisions and licenses. Verify both with the scrolled selection, insertion point and cursor pixel regressions before replacing the local adapters. (impact: 5, exposure: 10, upfront: 2, carrying: 1, id: 01a2952e34857db29c1a69126af6db40)
+- The docscan guide maintainer will pin xattr_stream’s shared Ghostty renderer once upstream publishes a tested source revision and license. Verify it with the scrolled selection, insertion point and cursor pixel regressions before replacing the local renderer. (impact: 5, exposure: 10, upfront: 2, carrying: 1, id: 01a2952e34857db29c1a69126af6db40)
 
 ## Tabled by owner (do not resume without direction)
 

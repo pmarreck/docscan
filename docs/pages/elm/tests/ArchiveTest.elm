@@ -39,6 +39,13 @@ suite =
                     |> Prompt.feed "\u{001B}[D\u{001B}[3~\u{000D}"
                     |> Tuple.second
                     |> Expect.equal (Just (String.repeat 63 "x"))
+        , test "a preset clears a mid-line draft and keeps the submitted query" <|
+            \_ ->
+                Prompt.feed "fog\u{000D}\ndraft\u{001B}[D" Prompt.empty
+                    |> Tuple.first
+                    |> Prompt.clear
+                    |> (\state -> ( Prompt.line state, Prompt.feed "\u{001B}[A" state |> Tuple.first |> Prompt.line ))
+                    |> Expect.equal ( "", "fog" )
         , test "decode rejects bad archive replies" <|
             \_ ->
                 [ "null", "{}", "{\"version\":false}", "{\"version\":\"1\",\"files\":null}" ]
