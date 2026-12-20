@@ -42,6 +42,7 @@ run_suite "unit" nix build ".#checks.$(nix eval --impure --raw --expr 'builtins.
 
 run_suite "wasm" nix build ".#checks.$(nix eval --impure --raw --expr 'builtins.currentSystem').wasm" --no-link --print-build-logs
 run_suite "interactive README" nix build .#pages --no-link --print-build-logs
+run_suite "browser" nix run .#browser-test
 
 # Static guard: black-box index/update calls must target the mock or a dead port
 run_suite "hermetic" tests/lib/check-hermetic-index tests/cli/test-cli tests/mcp/test-mcp

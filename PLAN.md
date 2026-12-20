@@ -14,6 +14,7 @@ Original task breakdown: `docs/superpowers/plans/2026-04-08-docscan-implementati
 - [ ] Benchmark suite behind `./bm` (Task 16; use the performance-profiling skill)
 - [x] Keep transient embedding credentials out of project settings and mask short keys in config debug. Preserve legacy INI and explicit key lookup. (impact: 10, exposure: 5, upfront: 2, carrying: 1, id: 01a293cb5eac77ba8087b6e1579e47e1, done: 2026-12-20T09:12:54.273860908-05:00, commit: 9de2696)
 - [x] Publish and verify a searchable README built from synthetic documents and the WebAssembly parser. (impact: 5, exposure: 10, upfront: 4, carrying: 2, id: 01a293cb5fbf7f2a91c21f92f2bf9a0e, done: 2026-12-20T09:38:28.825895560-05:00, commit: 083a2a3)
+- [ ] Convert the interactive README to Elm, verify Ghostty editing and selection, and publish both Pages entry points. (impact: 5, exposure: 10, upfront: 5, carrying: 2, id: 01a294f184627cb6a74a26d50d8fd08e)
 
 ## Deferred
 
@@ -25,6 +26,7 @@ Original task breakdown: `docs/superpowers/plans/2026-04-08-docscan-implementati
 - [ ] i18n translations (groundwork laid: --lang, DOCSCAN_LANG)
 - [ ] Legal embedding model research/fine-tuning
 - [ ] `docscan translate` local translation feature (context: docs/plan_context/translate.md)
+- The docscan guide maintainer will pin xattr_stream’s shared Elm editor and Ghostty renderer after upstream publishes tested v1 source revisions and licenses. Verify both with the scrolled selection, insertion point and cursor pixel regressions before replacing the local adapters. (impact: 5, exposure: 10, upfront: 2, carrying: 1, id: 01a2952e34857db29c1a69126af6db40)
 
 ## Tabled by owner (do not resume without direction)
 

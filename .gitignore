@@ -22,3 +22,6 @@ tests/corpus/fetched/
 
 # session handoff docs (skill: handoff)
 HANDOFF*
+
+# Elm compiler cache
+elm-stuff/

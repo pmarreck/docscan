@@ -3,12 +3,15 @@
 
 	inputs = {
 		nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+		# Keep the Elm 0.19.2 compiler and tools independent of the native Zig pin.
+		elmPkgs.url = "github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2";
 		flake-utils.url = "github:numtide/flake-utils";
 	};
 
-	outputs = { self, nixpkgs, flake-utils }:
+	outputs = { self, nixpkgs, elmPkgs, flake-utils }:
 		flake-utils.lib.eachDefaultSystem (system:
 			let
+				web = elmPkgs.legacyPackages.${system};
 				pkgs = import nixpkgs {
 					inherit system;
 					overlays = [
@@ -153,7 +156,18 @@
 					};
 				};
 
+				packages.guide = import ./docs/pages/elm { pkgs = web; };
+				packages.elm-format = web.elmPackages.elm-format;
+				packages.browser-test = web.writeShellApplication {
+					name = "docscan-browser-test";
+					runtimeInputs = [ web.nodejs ] ++ web.lib.optional web.stdenv.isLinux web.chromium;
+					text = ''
+						exec node ${./tests/wasm/browser.mjs} "${self.packages.${system}.pages}/README.html"
+					'';
+				};
 				packages.pages = import ./docs/pages {
+					guide = self.packages.${system}.guide;
+					elmChecks = self.checks.${system}.elm;
 					inherit pkgs zigDeps;
 					source = pkgs.lib.fileset.toSource {
 						root = ./.;
@@ -168,6 +182,8 @@
 				};
 
 				checks = {
+					elm = import ./docs/pages/elm/checks.nix { pkgs = web; };
+					guide = self.packages.${system}.guide;
 					pages = self.packages.${system}.pages;
 					build = self.packages.${system}.default;
 

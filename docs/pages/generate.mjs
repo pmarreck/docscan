@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {passages, search} from './search.mjs'
 
-const [wasmPath, output, revision, count] = process.argv.slice(2)
+const [wasmPath, output, revision, count, cli] = process.argv.slice(2)
 const repo = 'https://github.com/pmarreck/docscan'
 const site = 'https://pmarreck.github.io/docscan/'
 const ref = revision || 'yolo'
@@ -51,10 +51,11 @@ const parts = {
   LOCATOR:hit.name + ' · line ' + hit.line,
   SOURCE:repo + '/blob/' + ref + '/docs/pages/files/' + hit.name + '?plain=1#L' + hit.line,
   STYLE:read('docs/pages/style.css'), ICON:read('docs/pages/icon.svg'), COAST:readFileSync('docs/pages/coast.svg').toString('base64'),
-  LICENSE:escape(['LICENSE','package/LICENSE','docs/pages/ghostty-LICENSE','THIRD_PARTY_LICENSES','COPYING'].map(read).join('\n')),
+  LICENSE:escape(['LICENSE','elm-LICENSE','package/LICENSE','docs/pages/ghostty-LICENSE','THIRD_PARTY_LICENSES','COPYING'].map(read).join('\n')),
+  ELM:read('elm.min.js'),
   GHOSTTY:read('package/dist/ghostty-web.umd.cjs'), TERMINAL:read('docs/pages/terminal.js'),
-  SEARCH:read('docs/pages/search.mjs'),
-  DEMO:replace(read('docs/pages/demo.js'),{FILES:json(files),WASM:wasm.toString('base64'),REPO:repo,REF:ref})
+  SEARCH:read('docs/pages/search.mjs').split('// Static example')[0],
+  DEMO:replace(read('docs/pages/demo.js'),{HELP:json(execFileSync(cli,['--help'],{encoding:'utf8'})),FILES:json(files),WASM:wasm.toString('base64'),REPO:repo,REF:ref})
 }
 const page = replace(template, parts)
 assert.doesNotMatch(page, /@@[A-Z]+@@|\/nix\/store\/|\/home\//)

@@ -32,29 +32,22 @@
 <main>
 <div class="intro"><div><h1>docscan<span>.</span></h1>@@LEAD@@</div><div class="coast" aria-hidden="true" style="background-image:url(data:image/svg+xml;base64,@@COAST@@)"></div></div>
 <div id="demo">
+<div id="app"></div>
+<div class="workspace fallback">
 <section class="panel" aria-label="Search">
-  <div class="row"><span class="tag">01 / Search</span> <span id="state">Static example</span></div>
+  <div class="row"><span class="tag">01 / Search</span> <span class="state">Static example</span></div>
   <h2>Lantern Reef archive</h2>
-  <p>Search three fictional Markdown files. Docscan extracts text locally. JavaScript finds literal phrases, ignoring case.</p>
+  <p>Search three fictional Markdown files. Docscan extracts text locally. The demo finds literal phrases, ignoring case.</p>
   <p id="static">Example query <strong id="initial">low tide</strong>. Enable JavaScript and WebAssembly to search.</p>
-  <div id="controls" hidden>
-    <form id="search">
-      <input type="search" id="phrase" maxlength="64" aria-label="Word or phrase" placeholder="Word or phrase" autocomplete="off" spellcheck="false">
-      <button>Search</button>
-    </form>
-    <div class="choices"><button data-query="low tide">low tide</button><button data-query="fog">fog</button><button data-query="lantern">lantern</button><button id="reset">Reset</button></div>
-    <p id="hint" hidden>Or type a phrase at the <b>find &gt;</b> prompt and press Enter.</p>
-    <div id="tty" hidden></div>
-  </div>
 </section>
 <section class="paper" aria-label="Search results">
-  <div class="row"><span class="tag">02 / Passages</span> <span id="count" role="status">@@COUNT@@</span></div>
-  <div id="matches"></div>
+  <div class="row"><span class="tag">02 / Passages</span> <span class="count" role="status">@@COUNT@@</span></div>
   <article aria-live="polite">
-    <div class="row"><strong id="locator">@@LOCATOR@@</strong> <a id="source" href="@@SOURCE@@">Source ↗</a></div>
-    <div id="document">@@DOCUMENT@@</div>
+    <div class="row"><strong class="locator">@@LOCATOR@@</strong> <a class="source" href="@@SOURCE@@">Source ↗</a></div>
+    <div class="document">@@DOCUMENT@@</div>
   </article>
 </section>
+</div>
 </div>
 <section id="example">
   <span class="tag">03 / Command line</span>
@@ -63,12 +56,13 @@
 </section>
 <div class="guide">@@GUIDE@@</div>
 <details id="licenses"><summary>How the demo works and software licenses</summary>
-<p>The bundled <a href="@@REPO@@/blob/@@REF@@/docs/wasm_abi.md">docscan WebAssembly parser</a> reads three fixed files in memory. This demo has no shell, uploads, saved searches, embedding model or SQLite index. The Ghostty prompt accepts up to 64 printable ASCII characters. Use the search field for other text.</p>
-<p>Includes <a href="https://github.com/pmarreck/chardetz/tree/ffefc741f1457873d8dac316506c687645830103">chardetz source and notices</a> and ghostty-web 0.4.0.</p>
+<p>The bundled <a href="@@REPO@@/blob/@@REF@@/docs/wasm_abi.md">docscan WebAssembly parser</a> reads three fixed files in memory. This demo has no shell, uploads, saved searches, embedding model or SQLite index. The Help preset shows the native CLI help captured at build time. Only Markdown extraction runs here. The Ghostty prompt accepts up to 64 printable ASCII characters. Use the search field for other text.</p>
+<p>Includes <a href="https://github.com/pmarreck/chardetz/tree/ffefc741f1457873d8dac316506c687645830103">chardetz source and notices</a>, ghostty-web 0.4.0 and the Elm runtime.</p>
 <pre>@@LICENSE@@</pre></details>
 </main>
 <footer><a href="@@REPO@@/tree/@@REF@@">@@REVISION@@</a><a href="#demo">Back to search ↑</a></footer>
 <script>@@GHOSTTY@@</script>
+<script>@@ELM@@</script>
 <script>@@TERMINAL@@</script>
 <script type="module">@@SEARCH@@
 @@DEMO@@</script>

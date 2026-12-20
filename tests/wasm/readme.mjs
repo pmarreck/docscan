@@ -33,47 +33,69 @@ for (const n of [1,2,4,8,16]) {
 }
 console.log('README example, WASM passages, locators, literal search and row visits passed')
 
-// Exercise the same prompt adapter used by the generated page. Ghostty moves
-// focus between its editable host and a hidden textarea on clicks and taps.
+// Check every browser extraction against the native CLI, including the
+// optional explicit format. Keep diagnostic and exit status in sync too.
+const {spawnSync} = await import('node:child_process')
+const {extract} = await import('../../docs/pages/search.mjs')
+for (const [name, source] of Object.entries(files)) {
+  for (const flags of [[],['--format','md']]) {
+    const result = spawnSync(process.argv[2], ['extract', ...flags, 'docs/pages/files/' + name], {encoding:'utf8'})
+    assert.equal(result.status, 0)
+    assert.equal(result.stderr, '')
+    assert.equal(result.stdout.trimEnd(), extract(source, instance.exports).trimEnd())
+  }
+}
+const invalid = spawnSync(process.argv[2], ['extract'], {encoding:'utf8'})
+assert.equal(invalid.status, 1)
+assert.equal(invalid.stdout, '')
+assert.equal(invalid.stderr.trimEnd(), 'error: extract requires a file argument\nUsage: docscan extract [--markdown|--json] [--format <fmt>] <file>')
+
+// Drive the renderer's real cursor pass against a deterministic clock.
+// Chromium checks actual pixels, keyboard events and scrolled selection.
 const {runInNewContext} = await import('node:vm')
 const window = new EventTarget()
+const document = new EventTarget()
+const motion = new EventTarget()
+let focused = true, clock = 0
+document.hasFocus = () => focused
 const host = new EventTarget()
-const input = {setAttribute() {}}
-const document = {body:{}, hasFocus: () => focused}
-let focused = true
-document.activeElement = document.body
-host.querySelector = () => input
-host.contains = element => element === host || element === input
-host.focus = () => {
-  document.activeElement = host
-  host.dispatchEvent(new Event('focusin'))
-}
-let options
-class Terminal {
-  constructor(settings) { this.options = options = settings }
-  open() {}
-  resize() {}
-  onData() {}
-  write() {}
-}
-const mountPrompt = runInNewContext(readFileSync('docs/pages/terminal.js', 'utf8') + '\nmountPrompt', {
-  window, document, location:{hash:""}, innerWidth:1200, matchMedia:() => ({matches:false}),
-  GhosttyWeb:{init() {}, Terminal}, ResizeObserver:class { observe() {} }
+const input = {}
+host.contains = node => node === host || node === input
+const pulse = runInNewContext(readFileSync('docs/pages/terminal.js','utf8') + '\ncursorPulse', {
+  window, document, performance:{now:()=>clock}, matchMedia:()=>motion,
+  HTMLElement:class {}, customElements:{define() {}}
 })
-await mountPrompt(host, 'find', () => {})
-assert.equal(options.cursorBlink, true, 'desktop autofocus starts blinking')
-assert.equal(options.cursorStyle, 'block')
+const controller = new AbortController()
+document.activeElement = host
+const strength = pulse(host,controller.signal)
+const sample = (ms,x=7) => {clock = ms; return strength(x,0)}
+assert.deepEqual([0,125,250,500,750,1000].map(ms=>sample(ms)),[1,0.84375,0.5,0,0.5,1])
+assert.equal(sample(1500),0)
+assert.equal(sample(1500,8),1)
 document.activeElement = input
 host.dispatchEvent(new Event('focusin'))
-assert.equal(options.cursorBlink, true)
+assert.equal(sample(2000,8),0)
 focused = false
 window.dispatchEvent(new Event('blur'))
-assert.equal(options.cursorBlink, false)
+assert.equal(sample(2000,8),1)
 focused = true
 window.dispatchEvent(new Event('focus'))
-assert.equal(options.cursorBlink, true)
-document.activeElement = document.body
+assert.equal(sample(2000,8),1)
+assert.equal(sample(2500,8),0)
+document.activeElement = null
 host.dispatchEvent(new Event('focusout'))
-assert.equal(options.cursorBlink, false)
+assert.equal(sample(2500,8),1)
 window.dispatchEvent(new Event('focus'))
-assert.equal(options.cursorBlink, false, 'focus outside the terminal stays quiet')
+assert.equal(sample(3000,8),1)
+document.activeElement = host
+host.dispatchEvent(new Event('focusin'))
+document.hidden = true
+document.dispatchEvent(new Event('visibilitychange'))
+assert.equal(sample(3500,8),1)
+document.hidden = false
+document.dispatchEvent(new Event('visibilitychange'))
+assert.equal(sample(4000,8),0)
+motion.matches = true
+motion.dispatchEvent(new Event('change'))
+assert.equal(sample(4000,8),1)
+controller.abort()

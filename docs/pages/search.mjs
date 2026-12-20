@@ -1,5 +1,5 @@
 // @big_o {"function":"search::extract","id":"markdown","n":"fixture bytes","work":"bytes copied","model":"O(n)"}
-function extract(source, api) {
+export function extract(source, api) {
   const bytes = new TextEncoder().encode(source)
   const input = api.docscan_alloc(bytes.length)
   if (!input) throw Error('allocation failed')
@@ -37,6 +37,7 @@ export function passages(files, api) {
   return rows
 }
 
+// Static example only. The running UI searches in Elm.
 // @big_o {"function":"search::search","id":"literal","n":"passage characters","work":"characters scanned with query capped at 64","model":"O(n)"}
 export function search(rows, query) {
   if (query.length > 64) return []
