@@ -26,7 +26,7 @@ Original task breakdown: `docs/superpowers/plans/2026-04-08-docscan-implementati
 - [ ] i18n translations (groundwork laid: --lang, DOCSCAN_LANG)
 - [ ] Legal embedding model research/fine-tuning
 - [ ] `docscan translate` local translation feature (context: docs/plan_context/translate.md)
-- The docscan guide maintainer will pin xattr_stream’s shared Ghostty renderer once upstream publishes a tested source revision and license. Verify it with the scrolled selection, insertion point and cursor pixel regressions before replacing the local renderer. (impact: 5, exposure: 10, upfront: 2, carrying: 1, id: 01a2952e34857db29c1a69126af6db40)
+- [x] Pin xattr_stream’s LineEditor and Ghostty renderer in Nix. Verify editing, cursor pixels, selection, reflow and disposal in Chromium on the live guide. (impact: 5, exposure: 10, upfront: 2, carrying: 1, id: 01a2952e34857db29c1a69126af6db40, done: 2026-12-20T18:57:41.272034389-05:00, commit: 7a58bc8)
 
 ## Tabled by owner (do not resume without direction)
 
