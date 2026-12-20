@@ -32,3 +32,48 @@ for (const n of [1,2,4,8,16]) {
   assert.equal(visits, n)
 }
 console.log('README example, WASM passages, locators, literal search and row visits passed')
+
+// Exercise the same prompt adapter used by the generated page. Ghostty moves
+// focus between its editable host and a hidden textarea on clicks and taps.
+const {runInNewContext} = await import('node:vm')
+const window = new EventTarget()
+const host = new EventTarget()
+const input = {setAttribute() {}}
+const document = {body:{}, hasFocus: () => focused}
+let focused = true
+document.activeElement = document.body
+host.querySelector = () => input
+host.contains = element => element === host || element === input
+host.focus = () => {
+  document.activeElement = host
+  host.dispatchEvent(new Event('focusin'))
+}
+let options
+class Terminal {
+  constructor(settings) { this.options = options = settings }
+  open() {}
+  resize() {}
+  onData() {}
+  write() {}
+}
+const mountPrompt = runInNewContext(readFileSync('docs/pages/terminal.js', 'utf8') + '\nmountPrompt', {
+  window, document, location:{hash:""}, innerWidth:1200, matchMedia:() => ({matches:false}),
+  GhosttyWeb:{init() {}, Terminal}, ResizeObserver:class { observe() {} }
+})
+await mountPrompt(host, 'find', () => {})
+assert.equal(options.cursorBlink, true, 'desktop autofocus starts blinking')
+assert.equal(options.cursorStyle, 'block')
+document.activeElement = input
+host.dispatchEvent(new Event('focusin'))
+assert.equal(options.cursorBlink, true)
+focused = false
+window.dispatchEvent(new Event('blur'))
+assert.equal(options.cursorBlink, false)
+focused = true
+window.dispatchEvent(new Event('focus'))
+assert.equal(options.cursorBlink, true)
+document.activeElement = document.body
+host.dispatchEvent(new Event('focusout'))
+assert.equal(options.cursorBlink, false)
+window.dispatchEvent(new Event('focus'))
+assert.equal(options.cursorBlink, false, 'focus outside the terminal stays quiet')

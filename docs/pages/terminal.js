@@ -3,6 +3,7 @@
 async function mountPrompt(host, label, submit) {
   await GhosttyWeb.init()
   const term = new GhosttyWeb.Terminal({
+    cursorStyle:'block', cursorBlink:false,
     cols:32, rows:4, fontSize:15, fontFamily:'"Berkeley Mono",monospace',
     theme:{background:'#193549',foreground:'#fff',yellow:'#ffc600',cursor:'#ffc600'}
   })
@@ -35,7 +36,16 @@ async function mountPrompt(host, label, submit) {
   draw()
   const input = host.querySelector('textarea')
   input?.setAttribute('aria-label', label + ' prompt. Type a phrase and press Enter.')
+  // Clicks and taps can move focus from the host to Ghostty's textarea.
+  const syncCursor = () => {
+    term.options.cursorBlink = document.hasFocus() && host.contains(document.activeElement)
+  }
+  host.addEventListener('focusin', syncCursor)
+  host.addEventListener('focusout', syncCursor)
+  window.addEventListener('focus', syncCursor)
+  window.addEventListener('blur', syncCursor)
   if (autofocus) host.focus({preventScroll:true})
+  syncCursor()
 
   return () => { line = ''; draw() }
 }

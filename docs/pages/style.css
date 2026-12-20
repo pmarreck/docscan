@@ -38,6 +38,8 @@ form button:hover{background:#ffdc92}
 #reset{border:0;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
 #hint,#static{margin-top:20px;border-top:1px solid #506978;padding-top:14px}
 #tty{margin-top:10px;overflow:hidden;height:80px}
+/* Ghostty paints the only insertion cursor on its canvas. */
+#tty,#tty textarea{caret-color:transparent}
 #matches{display:grid;gap:7px;margin:17px 0;max-height:148px;overflow:auto;padding:4px}
 #matches:empty{display:none}
 #matches button{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font:600 14px var(--mono);border-color:var(--line);text-align:left}
