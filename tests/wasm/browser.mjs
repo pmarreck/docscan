@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 fs.mkdirSync('result-browser',{recursive:true})
+const {verifyRenderer}=await import(pathToFileURL(process.argv[3]))
 const profile=fs.mkdtempSync(path.resolve('result-browser','check-'))
 const errors=[]
 const browser=process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'chromium'
@@ -228,6 +229,7 @@ try{
  loaded=undefined
  await ready('el("tty")?.querySelector("canvas") && scrollY>0')
  assert(await js('location.hash==="#demo" && !el("tty").contains(document.activeElement)'))
+ await verifyRenderer(js)
  const {identifier}=await dom('Page.addScriptToEvaluateOnNewDocument',{source:'window.WebAssembly=undefined'})
  await navigate(url+'?fallback=1')
  await ready('document.body.innerText.includes("unavailable") && document.querySelector("mark")?.textContent==="low tide"')

@@ -12,6 +12,7 @@
 		flake-utils.lib.eachDefaultSystem (system:
 			let
 				web = elmPkgs.legacyPackages.${system};
+				terminal = import ./docs/pages/elm/nix/editor.nix { pkgs = web; };
 				pkgs = import nixpkgs {
 					inherit system;
 					overlays = [
@@ -162,10 +163,12 @@
 					name = "docscan-browser-test";
 					runtimeInputs = [ web.nodejs ] ++ web.lib.optional web.stdenv.isLinux web.chromium;
 					text = ''
-						exec node ${./tests/wasm/browser.mjs} "${self.packages.${system}.pages}/README.html"
+						if [[ $# == 0 ]]; then set -- "${self.packages.${system}.pages}/README.html"; fi
+						exec node ${./tests/wasm/browser.mjs} "$1" "${terminal.browserChecks}/renderer-check.mjs"
 					'';
 				};
 				packages.pages = import ./docs/pages {
+					inherit terminal;
 					guide = self.packages.${system}.guide;
 					elmChecks = self.checks.${system}.elm;
 					inherit pkgs zigDeps;

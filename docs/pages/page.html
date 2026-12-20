@@ -57,13 +57,13 @@
 <div class="guide">@@GUIDE@@</div>
 <details id="licenses"><summary>How the demo works and software licenses</summary>
 <p>The bundled <a href="@@REPO@@/blob/@@REF@@/docs/wasm_abi.md">docscan WebAssembly parser</a> reads three fixed files in memory. This demo has no shell, uploads, saved searches, embedding model or SQLite index. The Help preset shows the native CLI help captured at build time. Only Markdown extraction runs here. The Ghostty prompt accepts up to 64 printable ASCII characters. Use the search field for other text.</p>
-<p>Includes <a href="https://github.com/pmarreck/chardetz/tree/ffefc741f1457873d8dac316506c687645830103">chardetz source and notices</a>, ghostty-web 0.4.0, the Elm runtime and <a href="https://github.com/pmarreck/xattr_stream/tree/e847b1792e4ebeab56bbdd3c4432c43632c28b23/web/shared/ghostty/v1">LineEditor v1</a>.</p>
+<p>Includes <a href="https://github.com/pmarreck/chardetz/tree/ffefc741f1457873d8dac316506c687645830103">chardetz source and notices</a>, ghostty-web 0.4.0, the Elm runtime and <a href="https://github.com/pmarreck/xattr_stream/tree/e847b1792e4ebeab56bbdd3c4432c43632c28b23/web/shared/ghostty/v1">LineEditor v1</a> with the shared <a href="https://github.com/pmarreck/xattr_stream/tree/2a8de03c5ae2be483050ce973470c8e43b057d2c/web/shared/ghostty/v1">Ghostty adapter</a>. The prompt uses <a href="https://usgraphics.com/products/berkeley-mono">Berkeley Mono</a> by U.S. Graphics Company when installed locally.</p>
 <pre>@@LICENSE@@</pre></details>
 </main>
 <footer><a href="@@REPO@@/tree/@@REF@@">@@REVISION@@</a><a href="#demo">Back to search ↑</a></footer>
 <script>@@GHOSTTY@@</script>
 <script>@@ELM@@</script>
-<script>@@TERMINAL@@</script>
+<script type="module">@@TERMINAL@@</script>
 <script type="module">@@SEARCH@@
 @@DEMO@@</script>
 </body></html>

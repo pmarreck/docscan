@@ -286,6 +286,7 @@ promptView session =
                 frame =
                     Encode.object
                         [ ( "line", Encode.string (Prompt.line session.prompt) )
+                        , ( "columns", Encode.int columns )
                         , ( "row", Encode.int row )
                         , ( "column", Encode.int column )
                         ]

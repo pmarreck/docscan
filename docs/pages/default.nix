@@ -1,4 +1,4 @@
-{ pkgs, source, cli, wasm, guide, elmChecks, zigDeps, revision, count }:
+{ pkgs, source, cli, wasm, guide, terminal, elmChecks, zigDeps, revision, count }:
 let
   ghostty = pkgs.fetchurl {
     url = "https://registry.npmjs.org/ghostty-web/-/ghostty-web-0.4.0.tgz";
@@ -13,6 +13,7 @@ pkgs.runCommand "docscan-pages" {
   export HOME=$TMPDIR
   test -e ${elmChecks}
   cp ${guide}/elm.min.js ${guide}/elm-LICENSE .
+  cp ${terminal.adapter} ghostty.mjs
   mkdir -p "$out" docs tests/wasm
   cp ${source}/README.md ${source}/LICENSE .
   cp --no-preserve=mode -r ${source}/docs/pages docs/

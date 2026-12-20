@@ -61,14 +61,30 @@ document.hasFocus = () => focused
 const host = new EventTarget()
 const input = {}
 host.contains = node => node === host || node === input
-const pulse = runInNewContext(readFileSync('docs/pages/terminal.js','utf8') + '\ncursorPulse', {
-  window, document, performance:{now:()=>clock}, matchMedia:()=>motion,
-  HTMLElement:class {}, customElements:{define() {}}
+// Run the pinned adapter's cursor pass with a recording canvas. No
+// interval, extra renderer, or browser is needed in the Nix sandbox.
+const layer = {setTransform() {}}
+document.createElement = () => ({getContext:()=>layer})
+const install = runInNewContext(readFileSync('ghostty.mjs','utf8').replaceAll('export ','') + '\ncursorPass', {
+  window, document, matchMedia:()=>motion
 })
 const controller = new AbortController()
 document.activeElement = host
-const strength = pulse(host,controller.signal)
-const sample = (ms,x=7) => {clock = ms; return strength(x,0)}
+let opacity
+const renderer = {
+  setCursorBlink(enabled){assert.equal(enabled,false)},
+  renderCursor(){}, render(){}, renderCellText(){}, getMetrics(){},
+  isInSelection:()=>false, currentBuffer:{getLine:()=>[]},
+  metrics:{width:10,height:16},devicePixelRatio:1,
+  ctx:{save(){},restore(){},drawImage(){opacity=this.globalAlpha}}
+}
+const restore = install({renderer,options:{}},host,true,()=>clock,controller.signal)
+const sample = (ms,x=7) => {
+  clock=ms
+  opacity=0
+  renderer.renderCursor(x,0)
+  return opacity
+}
 assert.deepEqual([0,125,250,500,750,1000].map(ms=>sample(ms)),[1,0.84375,0.5,0,0.5,1])
 assert.equal(sample(1500),0)
 assert.equal(sample(1500,8),1)
@@ -99,3 +115,4 @@ motion.matches = true
 motion.dispatchEvent(new Event('change'))
 assert.equal(sample(4000,8),1)
 controller.abort()
+restore()

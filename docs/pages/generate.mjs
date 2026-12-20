@@ -53,7 +53,7 @@ const parts = {
   STYLE:read('docs/pages/style.css'), ICON:read('docs/pages/icon.svg'), COAST:readFileSync('docs/pages/coast.svg').toString('base64'),
   LICENSE:escape(['LICENSE','elm-LICENSE','package/LICENSE','docs/pages/ghostty-LICENSE','THIRD_PARTY_LICENSES','COPYING'].map(read).join('\n')),
   ELM:read('elm.min.js'),
-  GHOSTTY:read('package/dist/ghostty-web.umd.cjs'), TERMINAL:read('docs/pages/terminal.js'),
+  GHOSTTY:read('package/dist/ghostty-web.umd.cjs'), TERMINAL:read('ghostty.mjs') + '\n' + read('docs/pages/terminal.js'),
   SEARCH:read('docs/pages/search.mjs').split('// Static example')[0],
   DEMO:replace(read('docs/pages/demo.js'),{HELP:json(execFileSync(cli,['--help'],{encoding:'utf8'})),FILES:json(files),WASM:wasm.toString('base64'),REPO:repo,REF:ref})
 }
